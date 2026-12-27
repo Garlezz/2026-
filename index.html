@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Наш 2026 год — Ваня и Катя</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Unbounded для выразительных заголовков -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Базовые настройки шрифтов и анимаций */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090612;
+            color: #ffffff;
+            overflow: hidden;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Unbounded', sans-serif;
+        }
+
+        /* Живые градиентные фоны для каждого слайда */
+        .slide-bg-0 { background: radial-gradient(circle at 20% 20%, #4c1d95 0%, #1e1b4b 45%, #090612 100%); }
+        .slide-bg-1 { background: radial-gradient(circle at 80% 25%, #831843 0%, #311042 50%, #090612 100%); }
+        .slide-bg-2 { background: radial-gradient(circle at 50% 10%, #0e7490 0%, #1e1b4b 50%, #0f0728 100%); }
+        .slide-bg-3 { background: radial-gradient(circle at 15% 80%, #9d174d 0%, #4c1d95 55%, #0d0521 100%); }
+        .slide-bg-4 { background: radial-gradient(circle at 85% 75%, #4338ca 0%, #1e1b4b 50%, #090612 100%); }
+        .slide-bg-5 { background: radial-gradient(circle at 50% 35%, #be185d 0%, #581c87 55%, #0b0518 100%); }
+        .slide-bg-6 { background: radial-gradient(circle at 25% 30%, #7e22ce 0%, #3b0764 55%, #090612 100%); }
+        .slide-bg-7 { background: radial-gradient(circle at 50% 20%, #db2777 0%, #6d28d9 50%, #090612 100%); }
+
+        /* Плавные переходы слайдов */
+        .story-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.04) translateY(10px);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 6.2rem 1.15rem 5.3rem;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .story-slide::-webkit-scrollbar { display: none; }
+
+        .story-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Появление элементов внутри активного слайда */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .story-slide.active .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .story-slide.active .delay-1 { transition-delay: 0.1s; }
+        .story-slide.active .delay-2 { transition-delay: 0.22s; }
+        .story-slide.active .delay-3 { transition-delay: 0.34s; }
+        .story-slide.active .delay-4 { transition-delay: 0.46s; }
+
+        /* Неоновое свечение */
+        .neon-text-pink {
+            text-shadow: 0 0 28px rgba(244, 114, 182, 0.55), 0 0 12px rgba(236, 72, 153, 0.35);
+        }
+        .neon-text-violet {
+            text-shadow: 0 0 28px rgba(167, 139, 250, 0.55);
+        }
+
+        /* Стеклянные карточки */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Стили для редактируемых элементов */
+        body.editing-mode [data-editable] {
+            outline: 2px dashed rgba(244, 114, 182, 0.85);
+            outline-offset: 4px;
+            border-radius: 8px;
+            background: rgba(236, 72, 153, 0.12);
+            cursor: text;
+            user-select: text;
+            pointer-events: auto;
+        }
+        body.editing-mode [data-editable]:focus {
+            outline-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+        }
+
+        /* Пульсация для кнопки обнимашек */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.5), 0 0 40px rgba(139, 92, 246, 0.3); transform: scale(1); }
+            50% { box-shadow: 0 0 32px rgba(236, 72, 153, 0.85), 0 0 55px rgba(139, 92, 246, 0.5); transform: scale(1.03); }
+        }
+        .btn-glow {
+            animation: pulse-glow 2.4s infinite ease-in-out;
+        }
+
+        /* Плавное парение тегов мемов */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-tag-1 { animation: float 3.6s ease-in-out infinite; }
+        .float-tag-2 { animation: float 4.2s ease-in-out infinite 0.5s; }
+        .float-tag-3 { animation: float 3.9s ease-in-out infinite 1s; }
+        .float-tag-4 { animation: float 4.5s ease-in-out infinite 0.3s; }
+
+        /* Внутренний скролл для длинного словаря */
+        .inner-scroll {
+            max-height: 36vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(34, 211, 238, 0.45) transparent;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center bg-[#090612]">
+
+    <!-- Главный контейнер сторис -->
+    <div id="app-container" class="relative w-full h-full sm:max-w-[440px] sm:h-[90vh] sm:max-h-[860px] sm:rounded-[32px] overflow-hidden shadow-2xl sm:border sm:border-white/15 bg-[#090612]">
+        
+        <!-- Фоновый холст для частиц -->
+        <canvas id="bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        
+        <!-- Холст для взрыва сердечек/конфетти -->
+        <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+        <!-- Верхняя панель -->
+        <header class="absolute top-0 left-0 right-0 z-30 px-3 pt-3.5 pb-2 flex flex-col gap-2.5 bg-gradient-to-b from-[#090612]/90 via-[#090612]/60 to-transparent">
+            <div id="progress-container" class="flex gap-1 w-full"></div>
+            
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 to-violet-500 flex items-center justify-center text-xs font-bold shadow-md">В×К</span>
+                    <div class="leading-tight">
+                        <div class="text-xs font-semibold tracking-wider uppercase text-white/90" data-editable>Ваня × Катя</div>
+                        <div id="days-since-pill" class="text-[10px] text-pink-300/90 font-medium">с 11 марта 2026</div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-1.5">
+                    <button id="toggle-fx-btn" type="button" title="Включить/выключить анимацию фона" class="w-8 h-8 rounded-full glass-card flex items-center justify-center text-white/90 hover:bg-white/20 active:scale-95 transition">
+                        <svg id="fx-icon-on" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-pink-300" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                        </svg>
+                        <svg id="fx-icon-off" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white/50 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                            <line x1="3" y1="3" x2="21" y2="21"/>
+                        </svg>
+                    </button>
+                    
+                    <button id="toggle-edit-btn" type="button" title="Редактировать текст и цифры" class="w-8 h-8 rounded-full glass-card flex items-center justify-center text-white/90 hover:bg-white/20 active:scale-95 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"/>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="edit-toolbar" class="hidden mx-1 px-2.5 py-2 rounded-2xl bg-pink-950/95 border border-pink-400/40 text-white text-[11px] shadow-xl flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-medium text-pink-100">Правка активна — тапни по тексту, сохраняется само ✏️</span>
+                    <span id="save-status" class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-pink-200">localStorage</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="export-json-btn" type="button" class="flex-1 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-semibold transition">Экспорт JSON</button>
+                    <button id="reset-data-btn" type="button" class="flex-1 py-1.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 border border-rose-300/30 font-semibold transition">Сбросить всё</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Зоны нажатия для переключения слайдов -->
+        <div id="tap-left" class="absolute inset-y-24 left-0 w-8 z-10 cursor-pointer"></div>
+        <div id="tap-right" class="absolute inset-y-24 right-0 w-8 z-10 cursor-pointer"></div>
+
+        <!-- СЛАЙДЫ -->
+        <main id="slides-wrapper" class="relative w-full h-full z-20 pointer-events-none">
+
+            <!-- 1. ОБЛОЖКА -->
+            <section class="story-slide slide-bg-0 active justify-center" data-slide="0">
+                <div class="w-full text-center flex flex-col items-center gap-4 pointer-events-auto my-auto">
+                    <span class="reveal delay-1 px-4 py-1.5 rounded-full glass-card text-[11px] font-semibold tracking-widest uppercase text-pink-300" data-editable>
+                        Wrapped · 2026
+                    </span>
+                    
+                    <h1 class="reveal delay-2 text-4xl sm:text-5xl font-black leading-[1.08] bg-gradient-to-r from-white via-pink-200 to-violet-300 bg-clip-text text-transparent neon-text-pink" data-editable>
+                        2026:<br>Ваня × Катя
+                    </h1>
+                    
+                    <div class="reveal delay-2 flex flex-wrap justify-center gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-300/30 text-pink-200" data-editable>Отсчёт с 11 марта</span>
+                        <span class="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-300/30 text-violet-200" data-editable>Старт в феврале</span>
+                    </div>
+
+                    <p class="reveal delay-3 text-sm sm:text-base text-white/80 max-w-[310px] leading-relaxed" data-editable>
+                        От напряжённого перезапуска 5 февраля и честных разговоров — к близости, локальным мемам и своему спокойному месту.
+                    </p>
+
+                    <button id="start-btn" type="button" class="reveal delay-4 mt-3 px-8 py-4 rounded-full bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-600 text-white font-bold text-sm sm:text-base shadow-lg shadow-pink-500/35 hover:brightness-110 active:scale-95 transition">
+                        Открыть хроники года
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. ХРОНОЛОГИЯ ПУТИ -->
+            <section class="story-slide slide-bg-1" data-slide="1">
+                <div class="w-full max-w-[370px] flex flex-col gap-3.5 pointer-events-auto">
+                    <div class="text-center">
+                        <span class="reveal delay-1 text-[11px] uppercase tracking-[0.2em] text-pink-300 font-semibold" data-editable>Глава 01 · Таймлайн</span>
+                        <h2 class="reveal delay-1 text-2xl font-extrabold text-white neon-text-pink mt-1" data-editable>Путь от сомнений к своим</h2>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5">
+                        <div class="reveal delay-1 glass-card rounded-2xl p-3.5 border-l-4 border-l-pink-400">
+                            <div class="text-xs font-bold text-pink-300" data-editable>5–20 февраля · Перезапуск</div>
+                            <p class="text-xs text-white/85 mt-1 leading-relaxed" data-editable>Разговоры про старые слухи и слив, быстрый переход к поддержке, кружочкам, добрым утрам и честным разговорам 17 и 20 февраля про темп и чувства.</p>
+                        </div>
+
+                        <div class="reveal delay-2 glass-card rounded-2xl p-3.5 border-l-4 border-l-fuchsia-400">
+                            <div class="text-xs font-bold text-fuchsia-300" data-editable>11 марта · Главная точка</div>
+                            <p class="text-xs text-white/85 mt-1 leading-relaxed" data-editable>Дата, от которой мы ведём главный отсчёт: доверие победило осторожность после прошлого опыта.</p>
+                        </div>
+
+                        <div class="reveal delay-3 glass-card rounded-2xl p-3.5 border-l-4 border-l-violet-400">
+                            <div class="text-xs font-bold text-violet-300" data-editable>Лето и осень · Своя орбита</div>
+                            <p class="text-xs text-white/85 mt-1 leading-relaxed" data-editable>Подготовка к ОГЭ, прогулки, абсурдные нарезки из TikTok и моменты, когда рядом становится тише в голове.</p>
+                        </div>
+
+                        <div class="reveal delay-4 glass-card rounded-2xl p-3.5 border-l-4 border-l-cyan-300">
+                            <div class="text-xs font-bold text-cyan-300" data-editable>Декабрь · Итоги года</div>
+                            <p class="text-xs text-white/85 mt-1 leading-relaxed" data-editable>Не идеальный год, но честный, живой и наш — с желанием идти дальше.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. НАШ ВНУТРЕННИЙ СЛОВАРЬ (РАСШИРЕННЫЙ) -->
+            <section class="story-slide slide-bg-2" data-slide="2">
+                <div class="w-full max-w-[375px] flex flex-col gap-3 pointer-events-auto">
+                    <div class="text-center">
+                        <span class="reveal delay-1 text-[11px] uppercase tracking-[0.2em] text-cyan-300 font-semibold" data-editable>Глава 02 · Локальный лор</span>
+                        <h2 class="reveal delay-1 text-2xl font-extrabold text-white mt-1" data-editable>Наш внутренний словарь</h2>
+                        <p class="reveal delay-2 text-[11px] text-white/70 mt-0.5">Тапни по любому слову, чтобы раскрыть контекст</p>
+                    </div>
+
+                    <div id="dict-grid" class="reveal delay-2 inner-scroll grid grid-cols-2 gap-2 pr-0.5"></div>
+
+                    <div id="dict-detail" class="reveal delay-3 glass-card rounded-2xl p-3.5 border border-cyan-300/35 min-h-[84px] flex flex-col justify-center">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="dict-detail-title" class="text-xs font-bold text-cyan-200" data-editable>🐷 Свиньи / хрюканье</span>
+                            <span class="text-[10px] text-white/50">контекст</span>
+                        </div>
+                        <p id="dict-detail-text" class="text-xs text-white/90 mt-1 leading-relaxed" data-editable>Наш главный антистресс-мем: когда серьёзность уже не спасает, остаётся только хрюкнуть и выдохнуть.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. ШКОЛЬНЫЙ ЛОР И ОРБИТА (БЕЗ ФАДЕЕВОЙ, НОВЫЙ ТЕКСТ) -->
+            <section class="story-slide slide-bg-3" data-slide="3">
+                <div class="w-full max-w-[370px] flex flex-col gap-3 pointer-events-auto">
+                    <div class="text-center">
+                        <span class="reveal delay-1 text-[11px] uppercase tracking-[0.2em] text-fuchsia-300 font-semibold" data-editable>Глава 03 · Орбита</span>
+                        <h2 class="reveal delay-1 text-2xl font-extrabold text-white mt-1" data-editable>Школьный лор и люди</h2>
+                    </div>
+
+                    <div class="reveal delay-2 flex flex-wrap justify-center gap-2">
+                        <span class="float-tag-1 px-3.5 py-1.5 rounded-full glass-card text-xs font-semibold text-pink-200" data-editable>📝 ОГЭ</span>
+                        <span class="float-tag-2 px-3.5 py-1.5 rounded-full glass-card text-xs font-semibold text-cyan-200" data-editable>💃 Танцы</span>
+                        <span class="float-tag-3 px-3.5 py-1.5 rounded-full glass-card text-xs font-semibold text-violet-200" data-editable>🧭 Квест в Пятигорске</span>
+                        <span class="float-tag-4 px-3.5 py-1.5 rounded-full glass-card text-xs font-semibold text-amber-200" data-editable>👯‍♀️ Полина рядом</span>
+                    </div>
+
+                    <div class="reveal delay-3 glass-card rounded-3xl p-4 flex flex-col gap-2.5">
+                        <div class="text-[11px] uppercase tracking-wider text-white/60 font-semibold" data-editable>Кабинеты и имена сезона</div>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div class="rounded-2xl bg-white/10 p-2.5">
+                                <div class="font-bold text-pink-200" data-editable>Феликс</div>
+                                <div class="text-[10px] text-white/75 mt-0.5" data-editable>Сюжеты уроков</div>
+                            </div>
+                            <div class="rounded-2xl bg-white/10 p-2.5">
+                                <div class="font-bold text-cyan-200" data-editable>Татьяна</div>
+                                <div class="text-[10px] text-white/75 mt-0.5" data-editable>Школьный темп</div>
+                            </div>
+                            <div class="rounded-2xl bg-white/10 p-2.5">
+                                <div class="font-bold text-fuchsia-200" data-editable>Затонская</div>
+                                <div class="text-[10px] text-white/75 mt-0.5" data-editable>Маркер 2026-го</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-white/85 leading-relaxed pt-1" data-editable>
+                            Уроки, репетиции танцев, шумные коридоры и поездка в Пятигорск были не просто фоном — именно среди всей этой суеты мы постоянно переглядывались, ловили одни и те же шутки и всегда оставались на одной волне.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. ТИХАЯ ХРАБРОСТЬ И ПОДДЕРЖКА -->
+            <section class="story-slide slide-bg-4" data-slide="4">
+                <div class="w-full max-w-[370px] flex flex-col gap-3 pointer-events-auto">
+                    <div class="text-center">
+                        <span class="reveal delay-1 text-[11px] uppercase tracking-[0.2em] text-indigo-300 font-semibold" data-editable>Глава 04 · Опора</span>
+                        <h2 class="reveal delay-1 text-2xl font-extrabold text-white neon-text-violet mt-1" data-editable>Тихая храбрость</h2>
+                    </div>
+
+                    <div class="reveal delay-2 glass-card rounded-3xl p-4 flex flex-col gap-2.5">
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed" data-editable>
+                            Мы не делали вид, что всё всегда легко. В этом году были выгорание, панические атаки, домашние ссоры, страх перед экзаменами и осторожность после прошлого опыта.
+                        </p>
+                        <div class="h-px bg-white/15 my-0.5"></div>
+                        <p class="text-xs sm:text-sm text-pink-100 leading-relaxed font-medium" data-editable>
+                            Главное, что мы вынесли: рядом стало спокойнее. Когда можно сказать «мне тяжело» и не получить в ответ обесценивание.
+                        </p>
+                    </div>
+
+                    <div class="reveal delay-3 grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="glass-card rounded-2xl p-3">
+                            <div class="font-bold text-indigo-200 mb-1" data-editable>Честность</div>
+                            <div class="text-[11px] text-white/80 leading-snug" data-editable>Рассказывать больше, чем другим — без маски «я в порядке».</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-3">
+                            <div class="font-bold text-pink-200 mb-1" data-editable>Бережность</div>
+                            <div class="text-[11px] text-white/80 leading-snug" data-editable>Не торопить чувства и уважать чужой темп восстановления.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. ЭВОЛЮЦИЯ ФЛИРТА И ГРАНИЦ -->
+            <section class="story-slide slide-bg-5" data-slide="5">
+                <div class="w-full max-w-[370px] flex flex-col gap-3.5 pointer-events-auto">
+                    <div class="text-center">
+                        <span class="reveal delay-1 text-[11px] uppercase tracking-[0.2em] text-pink-200 font-semibold" data-editable>Глава 05 · Взросление</span>
+                        <h2 class="reveal delay-1 text-2xl font-extrabold text-white neon-text-pink mt-1" data-editable>Флирт и границы</h2>
+                    </div>
+
+                    <div class="reveal delay-2 glass-card rounded-3xl p-4 flex flex-col gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold shrink-0">01</span>
+                            <div>
+                                <div class="text-xs font-bold text-pink-200" data-editable>Резкие шутки с проверкой комфорта</div>
+                                <p class="text-xs text-white/80 mt-0.5 leading-relaxed" data-editable>Прямой, иногда дерзкий юмор, за которым всегда следовало быстрое «всё норм? не переборщил?».</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-full bg-pink-500/30 flex items-center justify-center text-xs font-bold shrink-0">02</span>
+                            <div>
+                                <div class="text-xs font-bold text-fuchsia-200" data-editable>Уважение к паузам</div>
+                                <p class="text-xs text-white/80 mt-0.5 leading-relaxed" data-editable>Разговоры про статус без давления: услышать «нужно время» и остаться рядом.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-full bg-violet-500/40 flex items-center justify-center text-xs font-bold shrink-0">03</span>
+                            <div>
+                                <div class="text-xs font-bold text-cyan-200" data-editable>Забота в мелочах</div>
+                                <p class="text-xs text-white/80 mt-0.5 leading-relaxed" data-editable>«Ты поел?», «ложись спать», «как голова?» — самый надёжный язык любви.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. ЦИФРЫ -->
+            <section class="story-slide slide-bg-6" data-slide="6">
+                <div class="w-full max-w-[370px] flex flex-col gap-3 pointer-events-auto">
+                    <div class="text-center">
+                        <span class="reveal delay-1 text-[11px] uppercase tracking-[0.2em] text-purple-200 font-semibold" data-editable>Глава 06 · Метрики</span>
+                        <h2 class="reveal delay-1 text-2xl font-extrabold text-white mt-1" data-editable>Цифры года</h2>
+                    </div>
+
+                    <div class="reveal delay-2 grid grid-cols-2 gap-2.5">
+                        <div class="glass-card rounded-2xl p-3">
+                            <div class="text-2xl font-black text-pink-300 font-display">
+                                <span id="days-together-counter" class="counter" data-target="291" data-editable>291</span>
+                            </div>
+                            <div class="text-[11px] text-white/75" data-editable>Дней с 11 марта</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-3">
+                            <div class="text-2xl font-black text-cyan-300 font-display">
+                                <span class="counter" data-target="85666" data-editable>85666</span>
+                            </div>
+                            <div class="text-[11px] text-white/75" data-editable>Сообщений года</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-3">
+                            <div class="text-2xl font-black text-violet-300 font-display">
+                                <span class="counter" data-target="847" data-editable>847</span>
+                            </div>
+                            <div class="text-[11px] text-white/75" data-editable>Кружочков</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-3">
+                            <div class="text-2xl font-black text-amber-300 font-display">
+                                <span class="counter" data-target="1118" data-editable>1118</span>
+                            </div>
+                            <div class="text-[11px] text-white/75" data-editable>Голосовых</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. ПИСЬМО В 2027-Й И ФИНАЛ -->
+            <section class="story-slide slide-bg-7" data-slide="7">
+                <div class="w-full max-w-[370px] text-center flex flex-col items-center gap-3.5 pointer-events-auto">
+                    <span class="reveal delay-1 text-[11px] uppercase tracking-[0.2em] text-pink-200 font-semibold" data-editable>Глава 07 · Капсула будущего</span>
+                    <h2 class="reveal delay-2 text-2xl sm:text-3xl font-black neon-text-pink leading-tight" data-editable>
+                        Письмо в 2027-й
+                    </h2>
+                    <div class="reveal delay-3 glass-card rounded-3xl p-4 text-left flex flex-col gap-2">
+                        <p class="text-xs sm:text-sm text-white/95 leading-relaxed" data-editable>
+                            Пусть в 2027 году будет меньше тревог, больше долгих прогулок, сданных без паники экзаменов и тех же самых «доброе утро» с кружочками. Спасибо за честность и за то, что рядом можно выдохнуть.
+                        </p>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-[11px] text-pink-200 font-medium" data-editable>Секретная дата: 11.03.2027</span>
+                            <button id="secret-date-btn" type="button" class="text-[11px] px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pink-100">
+                                Открыть заметку
+                            </button>
+                        </div>
+                        <p id="secret-note" class="hidden text-xs text-cyan-200 bg-cyan-950/50 border border-cyan-300/25 rounded-2xl p-2.5" data-editable>
+                            Если читаешь это в марте 2027-го — мы всё ещё держимся за руки и помним про хрюканье.
+                        </p>
+                    </div>
+
+                    <button id="hug-btn" type="button" class="reveal delay-4 mt-1 px-8 py-4 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-violet-600 text-white font-bold text-sm sm:text-base btn-glow active:scale-95 transition flex items-center gap-2">
+                        <span>Отправить обнимашки</span>
+                        <span>🤗</span>
+                    </button>
+
+                    <div id="hug-toast" class="opacity-0 transition-opacity duration-300 text-xs font-semibold text-pink-200 bg-white/10 px-4 py-1.5 rounded-full">
+                        Обнимашки отправлены! Всего: <span id="hug-count">0</span> 💞
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Нижняя навигация -->
+        <footer class="absolute bottom-0 left-0 right-0 z-30 px-4 pb-4 pt-2 flex items-center justify-between gap-3 bg-gradient-to-t from-[#090612] via-[#090612]/70 to-transparent">
+            <button id="prev-btn" type="button" class="flex-1 py-3 rounded-2xl glass-card text-sm font-semibold text-white/90 hover:bg-white/20 active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none">
+                ← Назад
+            </button>
+            <button id="next-btn" type="button" class="flex-1 py-3 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-md text-sm font-semibold text-white hover:bg-white/25 active:scale-95 transition">
+                Дальше →
+            </button>
+        </footer>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 0. ДАННЫЕ СЛОВАРЯ
+        // ==========================================
+        const STORAGE_KEY = 'vanya_katya_wrapped_2026_v4';
+
+        const DEFAULT_DICT = [
+            { id: 'pigs', label: '🐷 Свиньи / хрюканье', ctx: 'Наш главный антистресс-мем: когда серьёзность уже не спасает, остаётся только хрюкнуть и выдохнуть.' },
+            { id: 'cats', label: '🐱 Котята', ctx: 'Базовая единица нежности в чате — для моментов, когда слов уже не нужно.' },
+            { id: 'puberty', label: '🔥 Пубертат', ctx: 'Универсальное объяснение любых резких перепадов настроения, драм и внезапного смеха.' },
+            { id: 'patrick', label: '🥬 Патрик Капуста', ctx: 'Абсурдный артефакт из нашего общего лора, который появляется в самый неподходящий момент.' },
+            { id: '67', label: '🔢 67', ctx: 'Наше локальное число-код — внутренняя шутка, понятная без пояснений.' },
+            { id: 'aida', label: '🚀 Айда', ctx: 'Короткий сигнал к действию: на прогулку, в созвон или в новый дурацкий план.' },
+            { id: 'circles', label: '🎥 Кружочки', ctx: 'Честные видео без фильтров и сценария — с сонными глазами и смехом.' },
+            { id: 'morning', label: '☀️ Доброе утро', ctx: 'Маленький ритуал, с которого начинался день даже после тяжёлых ночей.' },
+            { id: 'voicemail', label: '🎙 Голосовые', ctx: '1 118 мини-подкастов обо всём на свете — от школьных историй до ночных мыслей.' },
+            { id: 'eaten', label: '🍽 Ты поел?', ctx: 'Самый надёжный способ сказать «я о тебе переживаю» без пафосных фраз.' },
+            { id: 'tiktok', label: '📱 Рандом из TikTok', ctx: 'Абсурдные видео, которые каким-то чудом всегда попадали точно в настроение.' },
+            { id: 'norms', label: '🤍 Всё норм?', ctx: 'Короткая проверка комфорта после резкой шутки — важное правило нашей переписки.' }
+        ];
+
+        // Автоподсчёт дней с 11 марта 2026 года
+        const startRelationDate = new Date(2026, 2, 11);
+        const nowDate = new Date();
+        const computedDays = Math.max(1, Math.floor((nowDate - startRelationDate) / (1000 * 60 * 60 * 24)));
+        const daysCounterEl = document.getElementById('days-together-counter');
+        if (daysCounterEl) {
+            daysCounterEl.setAttribute('data-target', computedDays);
+            daysCounterEl.textContent = computedDays;
+        }
+
+        // ==========================================
+        // 1. УПРАВЛЕНИЕ СЛАЙДАМИ И ПРОГРЕСС-БАРАМИ
+        // ==========================================
+        const slides = Array.from(document.querySelectorAll('.story-slide'));
+        const progressContainer = document.getElementById('progress-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const startBtn = document.getElementById('start-btn');
+        const tapLeft = document.getElementById('tap-left');
+        const tapRight = document.getElementById('tap-right');
+        const container = document.getElementById('app-container');
+
+        let currentSlide = 0;
+        let isEditing = false;
+
+        slides.forEach((_, idx) => {
+            const track = document.createElement('div');
+            track.className = 'h-1 flex-1 bg-white/25 rounded-full overflow-hidden cursor-pointer';
+            track.addEventListener('click', () => goToSlide(idx));
+
+            const fill = document.createElement('div');
+            fill.className = 'h-full bg-white rounded-full transition-all duration-300';
+            fill.style.width = idx === 0 ? '100%' : '0%';
+            fill.id = `progress-fill-${idx}`;
+
+            track.appendChild(fill);
+            progressContainer.appendChild(track);
+        });
+
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'), 10) || parseInt(counter.textContent.replace(/\D/g, ''), 10) || 0;
+                const duration = 1200;
+                const startTime = performance.now();
+
+                function tick(now) {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    counter.textContent = Math.floor(eased * target).toLocaleString('ru-RU');
+                    if (progress < 1) requestAnimationFrame(tick);
+                    else counter.textContent = target.toLocaleString('ru-RU');
+                }
+                requestAnimationFrame(tick);
+            });
+        }
+
+        function updateUI() {
+            slides.forEach((slide, idx) => {
+                slide.classList.toggle('active', idx === currentSlide);
+                const fill = document.getElementById(`progress-fill-${idx}`);
+                if (fill) fill.style.width = idx <= currentSlide ? '100%' : '0%';
+            });
+
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.textContent = currentSlide === slides.length - 1 ? 'В начало ↺' : 'Дальше →';
+
+            // Запуск счётчиков на слайде «Цифры года» (индекс 6)
+            if (currentSlide === 6 && !isEditing) {
+                animateCounters();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = (index < 0 || index >= slides.length) ? 0 : index;
+            updateUI();
+        }
+
+        function nextSlide() {
+            if (isEditing) return;
+            goToSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            if (isEditing) return;
+            if (currentSlide > 0) goToSlide(currentSlide - 1);
+        }
+
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+        startBtn.addEventListener('click', () => goToSlide(1));
+        tapRight.addEventListener('click', nextSlide);
+        tapLeft.addEventListener('click', prevSlide);
+
+        window.addEventListener('keydown', (e) => {
+            if (isEditing) return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        container.addEventListener('touchstart', (e) => {
+            if (isEditing) return;
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        container.addEventListener('touchend', (e) => {
+            if (isEditing) return;
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        // ==========================================
+        // 2. ИНТЕРАКТИВНЫЙ СЛОВАРЬ
+        // ==========================================
+        let dictItems = JSON.parse(JSON.stringify(DEFAULT_DICT));
+        let hugCount = 0;
+
+        const dictGrid = document.getElementById('dict-grid');
+        const dictDetailTitle = document.getElementById('dict-detail-title');
+        const dictDetailText = document.getElementById('dict-detail-text');
+        const hugToast = document.getElementById('hug-toast');
+        const hugCountEl = document.getElementById('hug-count');
+
+        function renderDictionary() {
+            dictGrid.innerHTML = '';
+            dictItems.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'glass-card rounded-2xl px-2.5 py-2 text-left text-xs font-semibold text-white/95 hover:bg-white/20 active:scale-95 transition truncate';
+                btn.textContent = item.label;
+                btn.addEventListener('click', () => {
+                    dictDetailTitle.textContent = item.label;
+                    dictDetailText.textContent = item.ctx;
+                    saveToStorage();
+                });
+                dictGrid.appendChild(btn);
+            });
+        }
+
+        // Секретная заметка в 2027-й
+        const secretDateBtn = document.getElementById('secret-date-btn');
+        const secretNote = document.getElementById('secret-note');
+        secretDateBtn.addEventListener('click', () => {
+            secretNote.classList.toggle('hidden');
+        });
+
+        // ==========================================
+        // 3. РЕЖИМ РЕДАКТИРОВАНИЯ + LOCALSTORAGE + ЭКСПОРТ/СБРОС
+        // ==========================================
+        const toggleEditBtn = document.getElementById('toggle-edit-btn');
+        const editToolbar = document.getElementById('edit-toolbar');
+        const saveStatus = document.getElementById('save-status');
+        const exportJsonBtn = document.getElementById('export-json-btn');
+        const resetDataBtn = document.getElementById('reset-data-btn');
+        const editableElements = Array.from(document.querySelectorAll('[data-editable]'));
+
+        function collectSnapshot() {
+            return {
+                texts: editableElements.map(el => el.innerHTML),
+                dictItems,
+                hugCount
+            };
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(collectSnapshot()));
+                if (saveStatus) saveStatus.textContent = 'сохранено ✓';
+            } catch (_) {}
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.texts) && data.texts.length === editableElements.length) {
+                    data.texts.forEach((html, i) => { editableElements[i].innerHTML = html; });
+                }
+                if (Array.isArray(data.dictItems) && data.dictItems.length) dictItems = data.dictItems;
+                if (typeof data.hugCount === 'number') {
+                    hugCount = data.hugCount;
+                    hugCountEl.textContent = hugCount;
+                }
+            } catch (_) {}
+        }
+
+        toggleEditBtn.addEventListener('click', () => {
+            isEditing = !isEditing;
+            document.body.classList.toggle('editing-mode', isEditing);
+            editToolbar.classList.toggle('hidden', !isEditing);
+            toggleEditBtn.classList.toggle('bg-pink-500', isEditing);
+
+            editableElements.forEach(el => {
+                el.contentEditable = isEditing ? 'true' : 'false';
+                if (!isEditing && el.classList.contains('counter')) {
+                    const newVal = parseInt(el.textContent.replace(/\D/g, ''), 10);
+                    if (!isNaN(newVal)) {
+                        el.setAttribute('data-target', newVal);
+                        el.textContent = newVal.toLocaleString('ru-RU');
+                    }
+                }
+            });
+            if (!isEditing) saveToStorage();
+        });
+
+        editableElements.forEach(el => el.addEventListener('input', saveToStorage));
+
+        exportJsonBtn.addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(collectSnapshot(), null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'itogi-2026-vanya-katya.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        resetDataBtn.addEventListener('click', () => {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            window.location.reload();
+        });
+
+        // ==========================================
+        // 4. ФОНОВАЯ АНИМАЦИЯ (ИСКОРКИ / СЕРДЕЧКИ)
+        // ==========================================
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        const toggleFxBtn = document.getElementById('toggle-fx-btn');
+        const fxIconOn = document.getElementById('fx-icon-on');
+        const fxIconOff = document.getElementById('fx-icon-off');
+
+        let fxEnabled = true;
+        let bgParticles = [];
+
+        function resizeCanvases() {
+            const rect = container.getBoundingClientRect();
+            bgCanvas.width = rect.width;
+            bgCanvas.height = rect.height;
+            confettiCanvas.width = rect.width;
+            confettiCanvas.height = rect.height;
+        }
+
+        function initBgParticles() {
+            bgParticles = [];
+            const count = 28;
+            for (let i = 0; i < count; i++) {
+                bgParticles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    size: Math.random() * 4 + 2,
+                    speedY: -(Math.random() * 0.45 + 0.15),
+                    speedX: (Math.random() - 0.5) * 0.25,
+                    opacity: Math.random() * 0.55 + 0.15,
+                    type: Math.random() > 0.72 ? 'heart' : 'star'
+                });
+            }
+        }
+
+        function drawMiniHeart(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, size * 0.3);
+            ctx.bezierCurveTo(-size, -size * 0.5, -size * 1.1, size * 0.7, 0, size * 1.2);
+            ctx.bezierCurveTo(size * 1.1, size * 0.7, size, -size * 0.5, 0, size * 0.3);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            if (fxEnabled) {
+                bgParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    if (p.y < -15) {
+                        p.y = bgCanvas.height + 15;
+                        p.x = Math.random() * bgCanvas.width;
+                    }
+                    if (p.type === 'heart') {
+                        drawMiniHeart(bgCtx, p.x, p.y, p.size, `rgba(244, 114, 182, ${p.opacity})`);
+                    } else {
+                        bgCtx.beginPath();
+                        bgCtx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+                        bgCtx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+                        bgCtx.fill();
+                    }
+                });
+            }
+            requestAnimationFrame(animateBg);
+        }
+
+        toggleFxBtn.addEventListener('click', () => {
+            fxEnabled = !fxEnabled;
+            fxIconOn.classList.toggle('hidden', !fxEnabled);
+            fxIconOff.classList.toggle('hidden', fxEnabled);
+        });
+
+        // ==========================================
+        // 5. ВЗРЫВ СЕРДЕЧЕК И КОНФЕТТИ (ОБНИМАШКИ)
+        // ==========================================
+        const hugBtn = document.getElementById('hug-btn');
+        let confettiParticles = [];
+        const emojis = ['❤️', '💖', '🤗', '✨', '💜', '🥰'];
+
+        function spawnHugBurst() {
+            const centerX = confettiCanvas.width / 2;
+            const centerY = confettiCanvas.height * 0.65;
+
+            for (let i = 0; i < 42; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 7 + 3;
+                confettiParticles.push({
+                    x: centerX,
+                    y: centerY,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 3.5,
+                    gravity: 0.14,
+                    size: Math.random() * 14 + 16,
+                    rotation: (Math.random() - 0.5) * 0.3,
+                    angle: 0,
+                    life: 1,
+                    emoji: emojis[Math.floor(Math.random() * emojis.length)]
+                });
+            }
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+
+            confettiParticles.forEach(p => {
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.angle += p.rotation;
+                p.life -= 0.014;
+
+                cCtx.save();
+                cCtx.globalAlpha = Math.max(p.life, 0);
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate(p.angle);
+                cCtx.font = `${p.size}px serif`;
+                cCtx.textAlign = 'center';
+                cCtx.textBaseline = 'middle';
+                cCtx.fillText(p.emoji, 0, 0);
+                cCtx.restore();
+            });
+
+            requestAnimationFrame(animateConfetti);
+        }
+
+        hugBtn.addEventListener('click', () => {
+            hugCount++;
+            hugCountEl.textContent = hugCount;
+            hugToast.classList.remove('opacity-0');
+            spawnHugBurst();
+            saveToStorage();
+        });
+
+        // Инициализация при загрузке
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initBgParticles();
+        });
+
+        window.onload = function () {
+            loadFromStorage();
+            renderDictionary();
+            resizeCanvases();
+            initBgParticles();
+            animateBg();
+            animateConfetti();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
